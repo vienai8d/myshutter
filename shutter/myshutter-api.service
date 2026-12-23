@@ -1,0 +1,14 @@
+[Unit]
+Description=myshutter LAN HTTP API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+EnvironmentFile=/home/pi/.myshutter-api.env
+ExecStart=/usr/bin/python3 /home/pi/git-clone/myshutter/shutter/api.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

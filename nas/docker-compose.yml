@@ -1,0 +1,10 @@
+# Synology Container Manager > Project: path /volume1/docker/matterbridge
+services:
+  matterbridge:
+    image: luligu/matterbridge:latest
+    container_name: matterbridge
+    network_mode: host   # Matter needs mDNS/IPv6 on the LAN
+    restart: always
+    volumes:
+      - /volume1/docker/matterbridge/Matterbridge:/root/Matterbridge
+      - /volume1/docker/matterbridge/.matterbridge:/root/.matterbridge

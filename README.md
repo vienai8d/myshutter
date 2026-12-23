@@ -19,3 +19,27 @@ sudo /usr/bin/python3 ${MYSHUTTER_DIR}/main.py ${MYSHUTTER_BEEBOTTE_TOKEN} \
   --cacert ${MYSHUTTER_DIR}/mqtt.beebotte.com.pem \
   --slack ${MYSHUTTER_SLACK_WEBHOOK}
 ```
+
+## Google Home voice control (Matter)
+
+Google Home (Matter hub) → Matterbridge on the Synology NAS (matterbridge-webhooks) → HTTP → `shutter/api.py` on the Pi → GPIO.
+
+### Pi: HTTP API
+```
+echo "MYSHUTTER_API_TOKEN=$(python3 -c 'import secrets;print(secrets.token_hex(16))')" > ~/.myshutter-api.env
+chmod 600 ~/.myshutter-api.env
+sudo cp shutter/myshutter-api.service /etc/systemd/system/
+sudo systemctl enable --now myshutter-api
+```
+`GET http://<pi>:8080/<token>/up|down|stop`. Give the Pi a fixed IP (DHCP reservation on the router).
+
+### NAS: Matterbridge
+1. Create folders `/volume1/docker/matterbridge/Matterbridge` and `/volume1/docker/matterbridge/.matterbridge`.
+2. Container Manager > Project > Create, path `/volume1/docker/matterbridge`, use `nas/docker-compose.yml`.
+3. Open `http://<nas>:8283`, install plugin `matterbridge-webhooks`, add three webhooks with device type `outlet`
+   (only the "on" URL matters):
+   - シャッター開ける: `http://192.168.11.19:8080/<token>/up`
+   - シャッター閉める: `http://192.168.11.19:8080/<token>/down`
+   - シャッター止める: `http://192.168.11.19:8080/<token>/stop`
+4. Restart Matterbridge, then in the Google Home app: Add device > Matter > scan the QR code shown in the Matterbridge UI.
+5. Google Home app > Automations: starters 「シャッターを開けて」「閉めて」「止めて」 → action: turn on the matching outlet.
