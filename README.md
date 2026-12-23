@@ -31,7 +31,17 @@ chmod 600 ~/.myshutter-api.env
 sudo cp shutter/myshutter-api.service /etc/systemd/system/
 sudo systemctl enable --now myshutter-api
 ```
-`GET http://<pi>:8080/<token>/up|down|stop`. Give the Pi a fixed IP (DHCP reservation on the router).
+`GET http://<pi>:8080/<token>/up|down|stop`. Fixed IP: append to `/etc/dhcpcd.conf`
+```
+interface wlan0
+static ip_address=192.168.11.19/24
+static routers=192.168.11.1
+static domain_name_servers=192.168.11.1
+```
+Pi Zero W Wi-Fi keeps dropping with power save on; `/etc/dhcpcd.exit-hook`:
+```
+if [ "$interface" = wlan0 ]; then /sbin/iw dev wlan0 set power_save off; fi
+```
 
 ### NAS: Matterbridge
 0. Enable IPv6 (Auto) on the NAS LAN interface — Matter needs it; IPv4 stays as is.
