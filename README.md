@@ -34,10 +34,11 @@ sudo systemctl enable --now myshutter-api
 `GET http://<pi>:8080/<token>/up|down|stop`. Give the Pi a fixed IP (DHCP reservation on the router).
 
 ### NAS: Matterbridge
+0. Enable IPv6 (Auto) on the NAS LAN interface — Matter needs it; IPv4 stays as is.
 1. Create folders `/volume1/docker/matterbridge/Matterbridge` and `/volume1/docker/matterbridge/.matterbridge`.
 2. Container Manager > Project > Create, path `/volume1/docker/matterbridge`, use `nas/docker-compose.yml`.
-3. Open `http://<nas>:8283`, install plugin `matterbridge-webhooks`, add three webhooks with device type `outlet`
-   (only the "on" URL matters):
+3. Open `http://<nas>:8283`, install plugin `matterbridge-webhooks`, add three webhooks (deviceType Outlet; each turns itself off after a few seconds)
+   :
    - シャッター開ける: `http://192.168.11.19:8080/<token>/up`
    - シャッター閉める: `http://192.168.11.19:8080/<token>/down`
    - シャッター止める: `http://192.168.11.19:8080/<token>/stop`
