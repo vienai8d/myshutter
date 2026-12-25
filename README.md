@@ -47,10 +47,13 @@ if [ "$interface" = wlan0 ]; then /sbin/iw dev wlan0 set power_save off; fi
 0. Enable IPv6 (Auto) on the NAS LAN interface — Matter needs it; IPv4 stays as is.
 1. Create folders `/volume1/docker/matterbridge/Matterbridge` and `/volume1/docker/matterbridge/.matterbridge`.
 2. Container Manager > Project > Create, path `/volume1/docker/matterbridge`, use `nas/docker-compose.yml`.
-3. Open `http://<nas>:8283`, install plugin `matterbridge-webhooks`, add three webhooks (deviceType Outlet; each turns itself off after a few seconds)
-   :
-   - シャッター開ける: `http://192.168.11.19:8080/<token>/up`
-   - シャッター閉める: `http://192.168.11.19:8080/<token>/down`
-   - シャッター止める: `http://192.168.11.19:8080/<token>/stop`
+3. Open `http://<nas>:8283`, install plugin `matterbridge-webhooks` and configure (the "Test" button really moves the shutter):
+   - Outlets > `シャッター` (on = close, off = open; shows the last Google Home command, not the real position)
+     - On URL: `http://192.168.11.19:8080/<token>/down`
+     - Off URL: `http://192.168.11.19:8080/<token>/up`
+   - Webhooks > `シャッター止める` (deviceType Outlet; turns itself off right after being turned on): `http://192.168.11.19:8080/<token>/stop`
+
+   Turning everything off in Google Home may include this outlet and open the shutter.
 4. Restart Matterbridge, then in the Google Home app: Add device > Matter > scan the QR code shown in the Matterbridge UI.
-5. Google Home app > Automations: starters 「シャッターを開けて」「閉めて」「止めて」 → action: turn on the matching outlet.
+5. Google Home app > Automations: 「シャッターを閉めて」 → turn `シャッター` on, 「シャッターを開けて」 → turn it off, 「シャッターを止めて」 → turn `シャッター止める` on.
+   For a one-tap stop button, add a phone home screen shortcut to the stop automation.
